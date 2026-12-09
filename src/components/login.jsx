@@ -4,11 +4,17 @@ import React, { useState } from "react";
 const Login = ({ onLoginSuccess, onGuestLogin }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // ✅ Crucial: Pass only the strings, not an object
-    onLoginSuccess(username, password);
+
+    if (username === "Thundercats" && password === "Thunderpride2026") {
+      setError("");
+      onLoginSuccess(username, password);
+    } else {
+      setError("Invalid username or password. Please try again.");
+    }
   };
 
   return (
@@ -24,6 +30,12 @@ const Login = ({ onLoginSuccess, onGuestLogin }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="p-3 text-sm text-red-700 bg-red-100 border border-red-400 rounded">
+              {error}
+            </div>
+          )}
+
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">
               Username
