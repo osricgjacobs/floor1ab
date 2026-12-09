@@ -5,7 +5,7 @@ const leadershipData = () => {
       name: "Osric Jacobs",
       position: "Lord of the Thunderpride",
       roles: "HC",
-      study: "BCom InfoSystems",
+      study: "BCom Info Systems",
       statement: "The best floor",
       imageUrl: "./images/Osric_Jacobs.jpg",
       linkedin: "",
