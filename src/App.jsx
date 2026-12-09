@@ -1,6 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { account, databases, DATABASE_ID, COLLECTION_ID } from "./lib/appwrite";
-import { Query } from "appwrite";
+import React, { useState } from "react";
 
 import Home from "./components/Home";
 import Members from "./components/Members";
@@ -11,44 +9,21 @@ import Login from "./components/login";
 function App() {
   const [user, setUser] = useState(null);
   const [currentView, setCurrentView] = useState("home");
-  const [loading, setLoading] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false); // 📱 Mobile menu state
 
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const session = await account.get();
-        setUser({ role: "member", Username: session.email.split("@")[0] });
-      } catch (e) {
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    checkSession();
-  }, []);
-
-  const handleMemberLogin = async (username, password) => {
-    try {
-      const response = await databases.listDocuments(
-        DATABASE_ID,
-        COLLECTION_ID,
-        [Query.equal("Username", username), Query.equal("Password", password)]
-      );
-      if (response.documents.length > 0) {
-        setUser({ role: "member", ...response.documents[0] });
-        setCurrentView("home");
-      } else {
-        alert("Invalid Thundercat credentials!");
-      }
-    } catch (error) {
-      alert("Login Error: Check attributes and indexes.");
-    }
+  const handleMemberLogin = (username) => {
+    setUser({ role: "member", Username: username });
+    setCurrentView("home");
   };
 
   const handleGuestLogin = () => {
     setUser({ role: "guest", Username: "Guest" });
     setCurrentView("home");
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setIsMenuOpen(false);
   };
 
   const navBtnClass = (view) => `
@@ -60,14 +35,14 @@ function App() {
     }
   `;
 
-  if (loading) return <div className="min-h-screen bg-gray-900" />;
-  if (!user)
+  if (!user) {
     return (
       <Login
         onLoginSuccess={handleMemberLogin}
         onGuestLogin={handleGuestLogin}
       />
     );
+  }
 
   return (
     <div className="min-h-screen bg-gray-900 flex flex-col relative">
@@ -121,7 +96,7 @@ function App() {
             </button>
           )}
           <button
-            onClick={() => setUser(null)}
+            onClick={handleLogout}
             className="px-4 py-2 border-2 border-white rounded-md text-xs font-black uppercase hover:bg-white hover:text-red-800 cursor-pointer"
           >
             Logout
@@ -171,7 +146,7 @@ function App() {
             </button>
           )}
           <button
-            onClick={() => setUser(null)}
+            onClick={handleLogout}
             className="w-full py-3 bg-gray-900 text-white font-bold rounded"
           >
             Logout
